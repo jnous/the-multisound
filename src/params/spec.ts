@@ -1,0 +1,68 @@
+/** Parameter metadata shared by the engine, the store and the UI. */
+
+export type Scale = 'lin' | 'exp' | 'enum' | 'bool';
+
+export interface ParamSpec {
+  key: string;
+  label: string;
+  min: number;
+  max: number;
+  default: number;
+  scale: Scale;
+  unit: string;
+  /** Step sizes in normalized units (0..1 across the range); enum/bool step by one option. */
+  steps: { fine: number; normal: number; coarse: number };
+  /** Option labels for enum/bool params. */
+  options?: readonly string[];
+}
+
+const lin = (key: string, label: string, min: number, max: number, def: number, unit = ''): ParamSpec => ({
+  key, label, min, max, default: def, scale: 'lin', unit,
+  steps: { fine: 0.002, normal: 0.01, coarse: 0.1 },
+});
+
+export const exp = (key: string, label: string, min: number, max: number, def: number, unit = ''): ParamSpec => ({
+  key, label, min, max, default: def, scale: 'exp', unit,
+  steps: { fine: 0.002, normal: 0.01, coarse: 0.1 },
+});
+
+/** Pitch steps: fine = 10 cents, normal = 1 semitone, coarse = 1 octave. */
+const PITCH_OCTAVES = 7;
+const pitch: ParamSpec = {
+  key: 'pitch', label: 'pitch', min: 27.5, max: 27.5 * 2 ** PITCH_OCTAVES, default: 220,
+  scale: 'exp', unit: 'Hz',
+  steps: { fine: 1 / (PITCH_OCTAVES * 120), normal: 1 / (PITCH_OCTAVES * 12), coarse: 1 / PITCH_OCTAVES },
+};
+
+export const CHANNEL_SPECS: readonly ParamSpec[] = [
+  pitch,
+  lin('level', 'level', 0, 1, 0.7),
+];
+
+export const GLOBAL_SPECS: readonly ParamSpec[] = [
+  lin('volume', 'volume', 0, 1, 0.5),
+];
+
+function indexOf(specs: readonly ParamSpec[]): Record<string, number> {
+  return Object.fromEntries(specs.map((s, i) => [s.key, i]));
+}
+
+export const CH = indexOf(CHANNEL_SPECS);
+export const GL = indexOf(GLOBAL_SPECS);
+
+/** Normalized [0,1] position of a native value. */
+export function normalize(s: ParamSpec, v: number): number {
+  if (s.scale === 'exp') return Math.log(v / s.min) / Math.log(s.max / s.min);
+  return (v - s.min) / (s.max - s.min);
+}
+
+/** Native value at a normalized [0,1] position. */
+export function denormalize(s: ParamSpec, n: number): number {
+  if (s.scale === 'exp') return s.min * (s.max / s.min) ** n;
+  return s.min + n * (s.max - s.min);
+}
+
+export function clampValue(s: ParamSpec, v: number): number {
+  const c = Math.min(s.max, Math.max(s.min, v));
+  return s.scale === 'enum' || s.scale === 'bool' ? Math.round(c) : c;
+}
