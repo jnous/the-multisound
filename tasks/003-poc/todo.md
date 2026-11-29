@@ -25,7 +25,7 @@ Each milestone: implement → unit tests → offline render → browser smoke te
 - [x] 4 TPT state-variable filter (LP/HP)
 - [x] 5 Master clock + bound channel clocks + amp envelope; scale quantization
 - [x] 6 LFOs, filter envelope, modulation slots, stepped clock-rate modulation
-- [ ] 7 4 channels, mixer, mute, cross-channel reset
+- [x] 7 4 channels, mixer, mute, cross-channel reset
 - [ ] 8 Breakpoint curves, snapshots, presets
 
 ## Review

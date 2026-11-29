@@ -112,4 +112,20 @@ export const steps: [string, (p: Page) => Promise<void>][] = [
     await keys(p, 'h', 'ArrowUp');
     await expectText(p, '.status', /f decay/);
   }],
+  ['four channels; digits select, Shift+digit mutes', async (p) => {
+    if ((await p.locator('th.ch').count()) !== 4) throw new Error('expected 4 channel columns');
+    await keys(p, '3');
+    await expectText(p, '.status', /^ch 3/);
+    await keys(p, 'Shift+Digit2');
+    await expectText(p, cell(1, 'mute'), /^on$/);
+    await keys(p, 'Shift+Digit2');
+    await expectText(p, cell(1, 'mute'), /^off$/);
+  }],
+  ['R sets a reset source, limited to existing channels', async (p) => {
+    await keys(p, 'r', 'ArrowUp');
+    await expectText(p, cell(2, 'reset'), /^ch 1$/);
+    for (let i = 0; i < 6; i++) await keys(p, 'ArrowUp');
+    await expectText(p, cell(2, 'reset'), /^ch 4$/);
+    await expectSound(p);
+  }],
 ];

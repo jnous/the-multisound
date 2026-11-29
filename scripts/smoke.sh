@@ -7,4 +7,4 @@ PID=$!
 trap 'kill $PID' EXIT
 for i in $(seq 50); do curl -s localhost:4173 >/dev/null && break; sleep 0.1; done
 mkdir -p out
-npx tsx scripts/smoke.ts http://localhost:4173/
+npx tsx scripts/smoke.ts 'http://localhost:4173/?preset=Init'

@@ -1,4 +1,4 @@
-import { CHANNEL_SPECS, GLOBAL_SPECS, clampValue, type ParamSpec } from '../params/spec';
+import { CH, CHANNEL_SPECS, GLOBAL_SPECS, clampValue, type ParamSpec } from '../params/spec';
 
 /** Address of a parameter: channel index, or -1 for global. */
 export const GLOBAL = -1;
@@ -31,7 +31,8 @@ export class ParamStore {
   }
 
   set(channel: number, index: number, value: number): void {
-    const v = clampValue(this.spec(channel, index), value);
+    let v = clampValue(this.spec(channel, index), value);
+    if (channel !== GLOBAL && index === CH.reset) v = Math.min(v, this.channelCount); // only existing channels
     const arr = channel === GLOBAL ? this.global : this.channels[channel];
     if (arr[index] === v) return;
     arr[index] = v;
@@ -55,10 +56,15 @@ export class ParamStore {
     return { global: rec(GLOBAL_SPECS, this.global), channels: this.channels.map((a) => rec(CHANNEL_SPECS, a)) };
   }
 
-  /** Load values by key; unknown keys are ignored and missing ones keep their value. */
+  /**
+   * Replace all values. Keys missing from `values` (including whole channels)
+   * get their defaults; unknown keys are ignored, so old presets keep loading.
+   */
   load(values: ParamValues): void {
-    GLOBAL_SPECS.forEach((s, i) => s.key in values.global && this.set(GLOBAL, i, values.global[s.key]));
-    values.channels.slice(0, this.channelCount).forEach((rec, c) =>
-      CHANNEL_SPECS.forEach((s, i) => s.key in rec && this.set(c, i, rec[s.key])));
+    GLOBAL_SPECS.forEach((s, i) => this.set(GLOBAL, i, values.global[s.key] ?? s.default));
+    for (let c = 0; c < this.channelCount; c++) {
+      const rec = values.channels[c] ?? {};
+      CHANNEL_SPECS.forEach((s, i) => this.set(c, i, rec[s.key] ?? s.default));
+    }
   }
 }

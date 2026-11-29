@@ -79,6 +79,13 @@ describe('app actions', () => {
     expect(triggered).toEqual([1]);
   });
 
+  it('load resets anything missing to defaults', () => {
+    const s = setup().store;
+    s.set(0, CH.pitch, 330);
+    s.load({ global: {}, channels: [] });
+    expect(s.get(0, CH.pitch)).toBe(CHANNEL_SPECS[CH.pitch].default);
+  });
+
   it('values/load round-trip', () => {
     const a = setup().store;
     a.set(1, CH.pitch, 330);

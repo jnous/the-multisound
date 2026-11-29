@@ -1,5 +1,6 @@
 import { WAVE_NAMES } from '../dsp/oscillator';
 import { FILTER_NAMES } from '../dsp/svf';
+import { MAX_CHANNELS } from '../dsp/pool';
 import { LFO_SHAPE_NAMES, MOD_SLOTS, SOURCE_NAMES, TARGET_NAMES } from '../dsp/modulation';
 
 /** Parameter metadata shared by the engine, the store and the UI. */
@@ -54,6 +55,8 @@ export const CHANNEL_SPECS: readonly ParamSpec[] = [
   pitch,
   toggle('quantize', 'quantize'),
   choice('ratio', 'clock ×', RATIO_LABELS, RATIO_LABELS.indexOf('1')),
+  // options cover the engine's whole pool; the store limits them to existing channels
+  choice('reset', 'reset by', ['off', ...Array.from({ length: MAX_CHANNELS }, (_, i) => `ch ${i + 1}`)]),
   choice('filter', 'filter', FILTER_NAMES),
   exp('cutoff', 'cutoff', 20, 20000, 2000, 'Hz'),
   lin('resonance', 'resonance', 0, 1, 0.2),
@@ -61,6 +64,7 @@ export const CHANNEL_SPECS: readonly ParamSpec[] = [
   exp('fAttack', 'f attack', 0.001, 2, 0.001, 's'),
   exp('fDecay', 'f decay', 0.01, 8, 0.2, 's'),
   lin('level', 'level', 0, 1, 0.7),
+  toggle('mute', 'mute'),
   exp('attack', 'attack', 0.001, 2, 0.003, 's'),
   exp('decay', 'decay', 0.01, 8, 0.3, 's'),
   exp('lfo1Rate', 'lfo 1 rate', 0.02, 20, 1, 'Hz'),
