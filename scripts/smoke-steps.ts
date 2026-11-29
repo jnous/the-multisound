@@ -56,9 +56,9 @@ export const steps: [string, (p: Page) => Promise<void>][] = [
     if (!(Number(t) < 0.5)) throw new Error(`level after ramp: ${t}`);
   }],
   ['on-screen volume buttons', async (p) => {
-    const before = await p.locator('[data-global]').first().textContent();
-    await p.locator('.global button').last().click();
-    await expectText(p, '[data-global]', new RegExp(`^(?!${before}$)`));
+    await expectText(p, '[data-global="1"]', /^0\.50$/);
+    await p.locator('.global').nth(1).locator('button').last().click();
+    await expectText(p, '[data-global="1"]', /^0\.51$/);
   }],
   ['Q selects wave, ↑ steps through waveforms', async (p) => {
     await keys(p, 'q', 'ArrowUp', 'ArrowUp');
@@ -73,5 +73,22 @@ export const steps: [string, (p: Page) => Promise<void>][] = [
     await keys(p, 'd', 'Enter', '0', '.', '8', 'Enter');
     await expectText(p, cell(0, 'resonance'), /^0\.80$/);
     await expectSound(p);
+  }],
+  ['T clock ratio, E quantize, X/C envelope, Space trigger', async (p) => {
+    await keys(p, 't', 'ArrowUp', 'ArrowUp');
+    await expectText(p, cell(0, 'ratio'), /^2$/);
+    await keys(p, 'e', 'ArrowUp');
+    await expectText(p, cell(0, 'quantize'), /^on$/);
+    await keys(p, 'w', 'Enter', '4', '5', '0', 'Enter');
+    await expectText(p, cell(0, 'pitch'), /450 Hz → A4/);
+    await keys(p, 'c', 'Enter', '1', 'Enter');
+    await expectText(p, cell(0, 'decay'), /1\.00 s/);
+    await keys(p, 'Space');
+    await expectSound(p);
+  }],
+  ['tempo shown and adjustable on screen', async (p) => {
+    await expectText(p, '[data-global="0"]', /120\.0 BPM/);
+    await p.locator('.global').first().locator('button').last().click();
+    await expectText(p, '[data-global="0"]', /121\.0 BPM/);
   }],
 ];

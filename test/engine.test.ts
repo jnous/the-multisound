@@ -37,3 +37,27 @@ describe('engine skeleton', () => {
     expect(peak(x)).toBeLessThanOrEqual(1);
   });
 });
+
+describe('rhythm', () => {
+  it('channel sounds on the master clock: one onset per beat at 120 BPM', () => {
+    const e = new Engine(48000);
+    e.setParam(0, CH.decay, 0.05);
+    const x = render(e, 2);
+    // onset = first loud sample after a quiet stretch
+    const onsets: number[] = [];
+    let quiet = 1000;
+    for (let i = 0; i < x.length; i++) {
+      if (Math.abs(x[i]) > 0.05) { if (quiet >= 1000) onsets.push(i); quiet = 0; } else quiet++;
+    }
+    expect(onsets.length).toBe(4);
+    expect(onsets[1] - onsets[0]).toBeCloseTo(24000, -2);
+  });
+
+  it('manual trigger fires the envelope between clock ticks', () => {
+    const e = new Engine(48000);
+    e.setParam(0, CH.decay, 0.02);
+    render(e, 0.25); // past the first hit's decay
+    e.trigger(0);
+    expect(peak(render(e, 0.01))).toBeGreaterThan(0.1);
+  });
+});

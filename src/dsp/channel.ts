@@ -1,4 +1,7 @@
-import { CH, CHANNEL_SPECS } from '../params/spec';
+import { CH, CHANNEL_SPECS, RATIOS } from '../params/spec';
+import { BoundClock } from './cycle';
+import { Envelope } from './envelope';
+import { quantize } from './scale';
 import { Oscillator } from './oscillator';
 import { Smoother } from './smoother';
 import { Svf } from './svf';
@@ -16,6 +19,10 @@ export class Channel {
   private readonly cutoffOct: Smoother;
   private readonly resonance: Smoother;
   private readonly level: Smoother;
+  readonly clock = new BoundClock();
+  private readonly ampEnv: Envelope;
+  /** Manual trigger requested from the UI; consumed on the next sample. */
+  triggerPending = false;
 
   constructor(sampleRate: number) {
     const p = this.p;
@@ -25,14 +32,25 @@ export class Channel {
     this.cutoffOct = new Smoother(sampleRate, SMOOTH_SECONDS, Math.log2(p[CH.cutoff]));
     this.resonance = new Smoother(sampleRate, SMOOTH_SECONDS, p[CH.resonance]);
     this.level = new Smoother(sampleRate, SMOOTH_SECONDS, p[CH.level]);
+    this.ampEnv = new Envelope(sampleRate);
+  }
+
+  /** Advance this channel's clock to the master position `beats`. */
+  updateClock(beats: number): void {
+    this.clock.update(beats, RATIOS[this.p[CH.ratio]]);
   }
 
   next(): number {
     const p = this.p;
-    const freq = 2 ** this.pitchOct.next(Math.log2(p[CH.pitch]));
+    if (this.clock.cycle.triggered || this.triggerPending) {
+      this.triggerPending = false;
+      this.ampEnv.trigger();
+    }
+    let freq = 2 ** this.pitchOct.next(Math.log2(p[CH.pitch]));
+    if (p[CH.quantize]) freq = quantize(freq);
     const cutoff = 2 ** this.cutoffOct.next(Math.log2(p[CH.cutoff]));
     const x = this.osc.next(freq, p[CH.wave]);
     const y = this.filter.next(x, cutoff, this.resonance.next(p[CH.resonance]), p[CH.filter]);
-    return y * this.level.next(p[CH.level]);
+    return y * this.level.next(p[CH.level]) * this.ampEnv.next(p[CH.attack], p[CH.decay]);
   }
 }

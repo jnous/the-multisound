@@ -11,6 +11,7 @@ class MultisoundProcessor extends AudioWorkletProcessor {
     this.port.onmessage = (e: MessageEvent<ToEngine>) => {
       const m = e.data;
       if (m.type === 'param') this.engine.setParam(m.c, m.i, m.v);
+      else if (m.type === 'trigger') this.engine.trigger(m.c);
     };
   }
 

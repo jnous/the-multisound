@@ -1,3 +1,4 @@
+import { quantize } from '../dsp/scale';
 import { formatValue, noteName } from '../params/format';
 import { CH, CHANNEL_SPECS, GLOBAL_SPECS } from '../params/spec';
 import { keyLabelFor } from '../input/keymap';
@@ -79,7 +80,7 @@ export class View {
       for (let c = 0; c < store.channelCount; c++) {
         const v = store.get(c, i);
         let text = formatValue(s, v);
-        if (s.key === 'pitch') text += ` ${noteName(v)}`;
+        if (s.key === 'pitch') text += store.get(c, CH.quantize) ? ` → ${noteName(quantize(v))}` : ` ${noteName(v)}`;
         const td = h('td', `value${c === ui.channel ? ' selch' : ''}${c === ui.channel && s.key === ui.param ? ' cur' : ''}`, text);
         td.dataset.channel = String(c);
         td.dataset.param = s.key;

@@ -12,7 +12,7 @@ Enter, type a value, Enter · Esc cancel · Space trigger channel · , then 1–
 
 const store = new ParamStore(CHANNELS);
 let audio: Audio | null = null;
-const app = new App(store, { trigger: () => {} });
+const app = new App(store, { trigger: (c) => audio?.send({ type: 'trigger', c }) });
 store.subscribe((c, i, v) => audio?.send({ type: 'param', c, i, v }));
 
 const root = document.getElementById('app')!;

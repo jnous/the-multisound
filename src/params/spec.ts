@@ -42,16 +42,27 @@ const choice = (key: string, label: string, options: readonly string[], def = 0)
   steps: { fine: 1, normal: 1, coarse: 1 },
 });
 
+/** Clock ratios to the master beat (ADR 0003), as triggers per beat. */
+export const RATIOS = [1 / 4, 1 / 3, 1 / 2, 2 / 3, 1, 3 / 2, 2, 3, 4, 6, 8] as const;
+const RATIO_LABELS = ['1/4', '1/3', '1/2', '2/3', '1', '3/2', '2', '3', '4', '6', '8'];
+
+const toggle = (key: string, label: string, def = 0): ParamSpec => ({ ...choice(key, label, ['off', 'on'], def), scale: 'bool' });
+
 export const CHANNEL_SPECS: readonly ParamSpec[] = [
   choice('wave', 'wave', WAVE_NAMES),
   pitch,
+  toggle('quantize', 'quantize'),
+  choice('ratio', 'clock ×', RATIO_LABELS, RATIO_LABELS.indexOf('1')),
   choice('filter', 'filter', FILTER_NAMES),
   exp('cutoff', 'cutoff', 20, 20000, 2000, 'Hz'),
   lin('resonance', 'resonance', 0, 1, 0.2),
   lin('level', 'level', 0, 1, 0.7),
+  exp('attack', 'attack', 0.001, 2, 0.003, 's'),
+  exp('decay', 'decay', 0.01, 8, 0.3, 's'),
 ];
 
 export const GLOBAL_SPECS: readonly ParamSpec[] = [
+  { ...lin('tempo', 'tempo', 40, 240, 120, 'BPM'), steps: { fine: 0.1 / 200, normal: 1 / 200, coarse: 10 / 200 } },
   lin('volume', 'volume', 0, 1, 0.5),
 ];
 
