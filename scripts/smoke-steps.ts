@@ -91,4 +91,25 @@ export const steps: [string, (p: Page) => Promise<void>][] = [
     await p.locator('.global').first().locator('button').last().click();
     await expectText(p, '[data-global="0"]', /121\.0 BPM/);
   }],
+  ['U cycles LFO 1 rate/shape; M cycles modulation slot fields', async (p) => {
+    await keys(p, 'u');
+    await expectText(p, '.status', /lfo 1 rate/);
+    await keys(p, 'u', 'ArrowUp', 'ArrowUp', 'ArrowUp');
+    await expectText(p, cell(0, 'lfo1Shape'), /^square$/);
+    await keys(p, 'm', 'ArrowUp');
+    await expectText(p, cell(0, 'm1Source'), /^lfo 1$/);
+    await keys(p, 'm');
+    await expectText(p, cell(0, 'm1Target'), /^pitch$/);
+    await keys(p, 'm', 'Enter', '0', '.', '5', 'Enter');
+    await expectText(p, cell(0, 'm1Depth'), /^0\.50$/);
+    await keys(p, 'm');
+    await expectText(p, '.status', /mod 2 src/);
+    await expectSound(p);
+  }],
+  ['F/G/H filter envelope', async (p) => {
+    await keys(p, 'f', 'Shift+ArrowUp');
+    await expectText(p, cell(0, 'envAmount'), /\+1\.20 oct/);
+    await keys(p, 'h', 'ArrowUp');
+    await expectText(p, '.status', /f decay/);
+  }],
 ];

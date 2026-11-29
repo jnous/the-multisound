@@ -1,5 +1,6 @@
 import { WAVE_NAMES } from '../dsp/oscillator';
 import { FILTER_NAMES } from '../dsp/svf';
+import { LFO_SHAPE_NAMES, MOD_SLOTS, SOURCE_NAMES, TARGET_NAMES } from '../dsp/modulation';
 
 /** Parameter metadata shared by the engine, the store and the UI. */
 
@@ -56,9 +57,21 @@ export const CHANNEL_SPECS: readonly ParamSpec[] = [
   choice('filter', 'filter', FILTER_NAMES),
   exp('cutoff', 'cutoff', 20, 20000, 2000, 'Hz'),
   lin('resonance', 'resonance', 0, 1, 0.2),
+  lin('envAmount', 'f env amt', -6, 6, 0, 'oct'),
+  exp('fAttack', 'f attack', 0.001, 2, 0.001, 's'),
+  exp('fDecay', 'f decay', 0.01, 8, 0.2, 's'),
   lin('level', 'level', 0, 1, 0.7),
   exp('attack', 'attack', 0.001, 2, 0.003, 's'),
   exp('decay', 'decay', 0.01, 8, 0.3, 's'),
+  exp('lfo1Rate', 'lfo 1 rate', 0.02, 20, 1, 'Hz'),
+  choice('lfo1Shape', 'lfo 1 shape', LFO_SHAPE_NAMES),
+  exp('lfo2Rate', 'lfo 2 rate', 0.02, 20, 0.25, 'Hz'),
+  choice('lfo2Shape', 'lfo 2 shape', LFO_SHAPE_NAMES),
+  ...Array.from({ length: MOD_SLOTS }, (_, i) => [
+    choice(`m${i + 1}Source`, `mod ${i + 1} src`, SOURCE_NAMES),
+    choice(`m${i + 1}Target`, `mod ${i + 1} dst`, TARGET_NAMES),
+    lin(`m${i + 1}Depth`, `mod ${i + 1} depth`, -1, 1, 0),
+  ]).flat(),
 ];
 
 export const GLOBAL_SPECS: readonly ParamSpec[] = [
