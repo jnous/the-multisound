@@ -60,4 +60,18 @@ export const steps: [string, (p: Page) => Promise<void>][] = [
     await p.locator('.global button').last().click();
     await expectText(p, '[data-global]', new RegExp(`^(?!${before}$)`));
   }],
+  ['Q selects wave, ↑ steps through waveforms', async (p) => {
+    await keys(p, 'q', 'ArrowUp', 'ArrowUp');
+    await expectText(p, cell(0, 'wave'), /^saw$/);
+    await expectSound(p);
+  }],
+  ['A/S/D: filter mode, cutoff, resonance', async (p) => {
+    await keys(p, 'a', 'ArrowUp');
+    await expectText(p, cell(0, 'filter'), /^highpass$/);
+    await keys(p, 'ArrowDown', 's', 'Shift+ArrowDown');
+    await expectText(p, cell(0, 'cutoff'), /Hz/);
+    await keys(p, 'd', 'Enter', '0', '.', '8', 'Enter');
+    await expectText(p, cell(0, 'resonance'), /^0\.80$/);
+    await expectSound(p);
+  }],
 ];

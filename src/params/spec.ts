@@ -1,3 +1,6 @@
+import { WAVE_NAMES } from '../dsp/oscillator';
+import { FILTER_NAMES } from '../dsp/svf';
+
 /** Parameter metadata shared by the engine, the store and the UI. */
 
 export type Scale = 'lin' | 'exp' | 'enum' | 'bool';
@@ -21,7 +24,7 @@ const lin = (key: string, label: string, min: number, max: number, def: number, 
   steps: { fine: 0.002, normal: 0.01, coarse: 0.1 },
 });
 
-export const exp = (key: string, label: string, min: number, max: number, def: number, unit = ''): ParamSpec => ({
+const exp = (key: string, label: string, min: number, max: number, def: number, unit = ''): ParamSpec => ({
   key, label, min, max, default: def, scale: 'exp', unit,
   steps: { fine: 0.002, normal: 0.01, coarse: 0.1 },
 });
@@ -34,8 +37,17 @@ const pitch: ParamSpec = {
   steps: { fine: 1 / (PITCH_OCTAVES * 120), normal: 1 / (PITCH_OCTAVES * 12), coarse: 1 / PITCH_OCTAVES },
 };
 
+const choice = (key: string, label: string, options: readonly string[], def = 0): ParamSpec => ({
+  key, label, min: 0, max: options.length - 1, default: def, scale: 'enum', unit: '', options,
+  steps: { fine: 1, normal: 1, coarse: 1 },
+});
+
 export const CHANNEL_SPECS: readonly ParamSpec[] = [
+  choice('wave', 'wave', WAVE_NAMES),
   pitch,
+  choice('filter', 'filter', FILTER_NAMES),
+  exp('cutoff', 'cutoff', 20, 20000, 2000, 'Hz'),
+  lin('resonance', 'resonance', 0, 1, 0.2),
   lin('level', 'level', 0, 1, 0.7),
 ];
 

@@ -28,3 +28,16 @@ export function peak(x: Float32Array): number {
 export function hasNaN(x: Float32Array): boolean {
   return x.some((s) => !Number.isFinite(s));
 }
+
+/** Magnitude of the `freq` component of `x` (Goertzel), normalized so a unit sine gives 1. */
+export function magnitudeAt(x: Float32Array | Float64Array, freq: number, sampleRate: number): number {
+  const w = (2 * Math.PI * freq) / sampleRate;
+  const coeff = 2 * Math.cos(w);
+  let s1 = 0, s2 = 0;
+  for (let i = 0; i < x.length; i++) {
+    const s0 = x[i] + coeff * s1 - s2;
+    s2 = s1;
+    s1 = s0;
+  }
+  return (2 * Math.sqrt(s1 * s1 + s2 * s2 - coeff * s1 * s2)) / x.length;
+}

@@ -1,28 +1,8 @@
-import { CHANNEL_SPECS, GLOBAL_SPECS, CH, GL } from '../params/spec';
+import { GLOBAL_SPECS, GL } from '../params/spec';
+import { Channel } from './channel';
 import { Smoother } from './smoother';
 
-const TWO_PI = 2 * Math.PI;
 const SMOOTH_SECONDS = 0.01;
-
-class Channel {
-  readonly p = new Float64Array(CHANNEL_SPECS.length);
-  private phase = 0;
-  private freq: Smoother;
-  private level: Smoother;
-
-  constructor(private readonly sampleRate: number) {
-    CHANNEL_SPECS.forEach((s, i) => (this.p[i] = s.default));
-    this.freq = new Smoother(sampleRate, SMOOTH_SECONDS, Math.log2(this.p[CH.pitch]));
-    this.level = new Smoother(sampleRate, SMOOTH_SECONDS, this.p[CH.level]);
-  }
-
-  next(): number {
-    const f = 2 ** this.freq.next(Math.log2(this.p[CH.pitch]));
-    this.phase += f / this.sampleRate;
-    this.phase -= Math.floor(this.phase);
-    return Math.sin(TWO_PI * this.phase) * this.level.next(this.p[CH.level]);
-  }
-}
 
 export class Engine {
   readonly global = new Float64Array(GLOBAL_SPECS.length);
