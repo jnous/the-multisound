@@ -26,8 +26,33 @@ Per-channel matrix: any source (cycle outputs, envelopes) → any target (pitch,
 cutoff, resonance, amplitude, cycle rate), with signed depth.
 Cross-channel routing comes later.
 
+PoC implementation (`src/dsp/modulation.ts`, `src/dsp/channel.ts`):
+- 4 slots per channel, each `source → target × depth` (depth −1..1); slots on
+  the same target add.
+- Sources: LFO 1, LFO 2 (bipolar), amp envelope, filter envelope, clock curve
+  (the channel's breakpoint curve run by its clock phase: a looping envelope
+  locked to the rhythm), all 0..1 except the LFOs.
+- Targets and what depth 1 means: pitch ±2 oct, cutoff ±6 oct, resonance ±1,
+  level ±1, clock rate ±8 ratio steps (stepped, ADR 0003), LFO rates ±4 oct.
+- Modulation is evaluated per sample; clock-rate modulation uses the previous
+  sample's value (one sample of latency).
+
+## Clocks
+A master clock counts beats at the global tempo. Each channel clock is bound
+to it at a ratio (ADR 0003): its position is `(beats − origin) × ratio`, so
+clocks stay phase-aligned. Cross-channel reset restarts a clock (sets `origin`)
+when its source channel fires; chains resolve within the same sample.
+
+## Breakpoint curves
+Fixed set of named curves (`src/dsp/curve.ts`): points `(x, y)` linearly
+interpolated, equal `x` makes a jump. Each channel picks one; it drives the
+clock-curve source and the LFOs' `curve` shape.
+
 ## State
-- One parameter store is the single source of truth.
+- One parameter store is the single source of truth (`src/state/store.ts`).
+- Snapshots (8 slots) and user presets are copies of all values, persisted in
+  `localStorage`; factory presets live in `src/presets.ts`. Loading replaces
+  everything: missing keys fall back to defaults.
 - UI and input layer read and write the store; they never own state.
 - Parameters carry metadata: id, range, default, scaling (linear/exponential),
   unit, step sizes (fine/normal/coarse).

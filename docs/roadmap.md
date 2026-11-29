@@ -1,6 +1,7 @@
 # Roadmap
 
-Each milestone ends with something audible and playable.
+Each milestone ends with something audible and playable. Milestones 1–8
+(the PoC) are done; see `tasks/003-poc/todo.md` for what was built and its limits.
 
 1. Skeleton: AudioWorklet, one sine channel, frequency/amplitude, WAV render
 2. Keyboard control: input layer, select-and-adjust, display, smoothing

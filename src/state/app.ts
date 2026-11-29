@@ -16,6 +16,9 @@ export interface Effects {
   trigger(channel: number): void;
   snapshotStore?(slot: number): void;
   snapshotRecall?(slot: number): void;
+  loadPreset?(name: string): void;
+  savePreset?(name: string): void;
+  deletePreset?(name: string): void;
 }
 
 export function stepValue(spec: ParamSpec, value: number, dir: 1 | -1, step: StepSize): number {
@@ -81,10 +84,19 @@ export class App {
         return;
       case 'snapshotStore':
         this.effects.snapshotStore?.(a.slot);
-        return;
+        break;
       case 'snapshotRecall':
         this.effects.snapshotRecall?.(a.slot);
-        return;
+        break; // UI shows the active slot
+      case 'loadPreset':
+        this.effects.loadPreset?.(a.name);
+        break;
+      case 'savePreset':
+        this.effects.savePreset?.(a.name);
+        break;
+      case 'deletePreset':
+        this.effects.deletePreset?.(a.name);
+        break;
     }
     for (const l of this.uiListeners) l();
   }

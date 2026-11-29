@@ -21,7 +21,7 @@ function preset(global: Patch, channels: Patch[]): ParamValues {
 /** Factory presets. Anything not listed is at its default. */
 export const FACTORY_PRESETS: Record<string, ParamValues> = {
   Init: preset({}, []),
-  'Minor machine': preset({ tempo: 112, volume: 0.5 }, [
+  'Minor machine': preset({ tempo: 112, volume: 0.4 }, [
     // kick: sine with a fast pitch drop from the filter envelope
     { wave: 'sine', pitch: 55, ratio: '1', cutoff: 20000, decay: 0.35, level: 0.9, fDecay: 0.06,
       m1Source: 'filter env', m1Target: 'pitch', m1Depth: 0.5 },

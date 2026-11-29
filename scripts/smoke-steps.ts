@@ -128,4 +128,34 @@ export const steps: [string, (p: Page) => Promise<void>][] = [
     await expectText(p, cell(2, 'reset'), /^ch 4$/);
     await expectSound(p);
   }],
+  ['Y curve with preview; clock curve as a mod source', async (p) => {
+    await keys(p, '1', 'y', 'ArrowUp', 'ArrowUp');
+    await expectText(p, cell(0, 'curve'), /^triangle$/);
+    if (!(await p.locator(`${cell(0, 'curve')} svg polyline`).count())) throw new Error('no curve preview');
+    await keys(p, 'm', 'm', 'm', 'm', 'Enter', '6', 'Enter');
+    await expectText(p, cell(0, 'm2Source'), /^clock curve$/);
+  }],
+  ['snapshots: . 1 stores, , 1 recalls', async (p) => {
+    await keys(p, 'w', 'Enter', '3', '0', '0', 'Enter', 'Period', '1');
+    await keys(p, 'Enter', '5', '0', '0', 'Enter');
+    await expectText(p, cell(0, 'pitch'), /500 Hz/);
+    await keys(p, 'Comma', '1');
+    await expectText(p, cell(0, 'pitch'), /300 Hz/);
+    if (!(await p.locator('[data-slot="0"].filled.active').count())) throw new Error('slot 1 not marked');
+  }],
+  ['presets: load factory, save user preset, reload', async (p) => {
+    await p.selectOption('#preset', 'Minor machine');
+    await expectText(p, cell(0, 'pitch'), /55\.0 Hz A1/);
+    await expectText(p, cell(1, 'wave'), /^saw$/);
+    p.once('dialog', (d) => void d.accept('smoke preset'));
+    await keys(p, '2', 'w', 'Shift+ArrowUp');
+    await expectText(p, cell(1, 'pitch'), /220 Hz → A3/);
+    await p.getByText('save as…').click();
+    await p.selectOption('#preset', 'Init');
+    await expectText(p, cell(1, 'wave'), /^sine$/);
+    await p.selectOption('#preset', 'smoke preset');
+    await expectText(p, cell(1, 'wave'), /^saw$/);
+    await expectText(p, cell(1, 'pitch'), /220 Hz → A3/);
+    await expectSound(p);
+  }],
 ];

@@ -26,6 +26,22 @@ Each milestone: implement → unit tests → offline render → browser smoke te
 - [x] 5 Master clock + bound channel clocks + amp envelope; scale quantization
 - [x] 6 LFOs, filter envelope, modulation slots, stepped clock-rate modulation
 - [x] 7 4 channels, mixer, mute, cross-channel reset
-- [ ] 8 Breakpoint curves, snapshots, presets
+- [x] 8 Breakpoint curves, snapshots, presets
 
 ## Review
+All 8 milestones done; each verified by unit tests (74), an offline render and
+the Playwright browser smoke test (18 steps over the real UI), then pushed.
+
+Decisions taken while building (no owner input; easy to revisit):
+- Modulation matrix is slot-based (4 slots × source/target/depth), not a full
+  source × target grid: keyboard-editable via one cycling key (M). ADR 0004.
+- Filter env attack/decay on G/H (ADR 0004 originally had decay on G).
+- Quantization snaps after modulation (ADR 0002).
+- Reset by another channel also fires the reset channel (like hard sync).
+- Triangle oscillator is not band-limited (corner aliasing falls at 12 dB/oct).
+
+Known limits / next candidates:
+- Breakpoint curves are a fixed set of 8; no curve editor yet.
+- Presets live in localStorage only (no export/import).
+- Channel count is fixed at 4 in `src/main.ts`; engine pool supports 16.
+- Clock ratios are a fixed set; no swing.

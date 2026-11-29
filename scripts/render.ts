@@ -35,6 +35,9 @@ for (let i = 0; i < total; i += BLOCK) engine.process(samples.subarray(i, Math.m
 
 mkdirSync(dirname(values.out!), { recursive: true });
 writeFileSync(values.out!, encodeWav(samples, rate));
-let peak = 0;
-for (const s of samples) peak = Math.max(peak, Math.abs(s));
-console.log(`${values.out}: ${values.seconds}s @ ${rate} Hz, peak ${peak.toFixed(3)}`);
+let peak = 0, clipped = 0;
+for (const s of samples) {
+  peak = Math.max(peak, Math.abs(s));
+  if (Math.abs(s) >= 1) clipped++;
+}
+console.log(`${values.out}: ${values.seconds}s @ ${rate} Hz, peak ${peak.toFixed(3)}, clipped samples ${clipped}`);

@@ -15,4 +15,7 @@ export type Action =
   | { type: 'triggerSelected' }
   | { type: 'snapshotStore'; slot: number }
   | { type: 'snapshotRecall'; slot: number }
-  | { type: 'prefix'; prefix: string | null };
+  | { type: 'prefix'; prefix: string | null }
+  | { type: 'loadPreset'; name: string }
+  | { type: 'savePreset'; name: string }
+  | { type: 'deletePreset'; name: string };

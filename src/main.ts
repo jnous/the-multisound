@@ -2,6 +2,7 @@ import { Audio } from './audio';
 import { InputController } from './input/controller';
 import { DEFAULT_PRESET, FACTORY_PRESETS } from './presets';
 import { App } from './state/app';
+import { Library } from './state/library';
 import { ParamStore } from './state/store';
 import { button, View } from './ui/view';
 
@@ -12,10 +13,38 @@ U/I/M cycle on repeated press) · −/= or ↓/↑ adjust (hold to ramp) · Shif
 Enter, type a value, Enter · Esc cancel · Space trigger channel · , then 1–8 recall snapshot · . then 1–8 store snapshot`;
 
 const store = new ParamStore(CHANNELS);
-const initial = new URLSearchParams(location.search).get('preset') ?? DEFAULT_PRESET;
-store.load(FACTORY_PRESETS[initial] ?? FACTORY_PRESETS[DEFAULT_PRESET]);
+const requested = new URLSearchParams(location.search).get('preset');
+const initial = requested && requested in FACTORY_PRESETS ? requested : DEFAULT_PRESET;
+store.load(FACTORY_PRESETS[initial]);
 let audio: Audio | null = null;
-const app = new App(store, { trigger: (c) => audio?.send({ type: 'trigger', c }) });
+const library = new Library(localStorage, FACTORY_PRESETS);
+const app = new App(store, {
+  trigger: (c) => audio?.send({ type: 'trigger', c }),
+  snapshotStore: (slot) => {
+    library.storeSnapshot(slot, store.values());
+    view.setCurrent(null, slot);
+  },
+  snapshotRecall: (slot) => {
+    const v = library.snapshot(slot);
+    if (!v) return;
+    store.load(v);
+    view.setCurrent(null, slot);
+  },
+  loadPreset: (name) => {
+    const v = library.preset(name);
+    if (!v) return;
+    store.load(v);
+    view.setCurrent(name, -1);
+  },
+  savePreset: (name) => {
+    if (library.savePreset(name, store.values())) view.setCurrent(name, -1);
+    else alert(`"${name}" is a factory preset; choose another name.`);
+  },
+  deletePreset: (name) => {
+    library.deletePreset(name);
+    view.setCurrent(library.presetNames()[0], -1);
+  },
+});
 store.subscribe((c, i, v) => audio?.send({ type: 'param', c, i, v }));
 
 const root = document.getElementById('app')!;
@@ -32,7 +61,8 @@ const meter = document.createElement('span');
 meter.id = 'meter';
 meter.className = 'meter';
 bar.append(title, start, status, meter);
-const view = new View(app);
+const view = new View(app, library);
+view.setCurrent(initial, -1);
 const help = document.createElement('div');
 help.className = 'help';
 help.innerHTML = HELP;

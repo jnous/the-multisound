@@ -1,6 +1,7 @@
 import { WAVE_NAMES } from '../dsp/oscillator';
 import { FILTER_NAMES } from '../dsp/svf';
 import { MAX_CHANNELS } from '../dsp/pool';
+import { CURVE_NAMES } from '../dsp/curve';
 import { LFO_SHAPE_NAMES, MOD_SLOTS, SOURCE_NAMES, TARGET_NAMES } from '../dsp/modulation';
 
 /** Parameter metadata shared by the engine, the store and the UI. */
@@ -57,6 +58,7 @@ export const CHANNEL_SPECS: readonly ParamSpec[] = [
   choice('ratio', 'clock ×', RATIO_LABELS, RATIO_LABELS.indexOf('1')),
   // options cover the engine's whole pool; the store limits them to existing channels
   choice('reset', 'reset by', ['off', ...Array.from({ length: MAX_CHANNELS }, (_, i) => `ch ${i + 1}`)]),
+  choice('curve', 'curve', CURVE_NAMES),
   choice('filter', 'filter', FILTER_NAMES),
   exp('cutoff', 'cutoff', 20, 20000, 2000, 'Hz'),
   lin('resonance', 'resonance', 0, 1, 0.2),

@@ -26,6 +26,11 @@ its own cycle.
 - The parameter store is the single source of truth; UI and input only read/write it.
 - Only the input layer knows about keys; everything else sees abstract actions.
 
+## Commands
+- `npm run dev` — play in the browser · `npm test` — unit tests · `npm run typecheck`
+- `npm run render -- --seconds 8 --preset "Minor machine"` — offline WAV to `out/`
+- `npm run smoke` — build + headless-browser test of the real UI (Playwright)
+
 ## Testing
 - Offline render script: run the DSP for N seconds, write a WAV to listen and compare.
 - DSP unit tests: frequency accuracy, filter response at known points, envelope

@@ -1,6 +1,9 @@
+import { evalCurve } from './curve';
+
 /** Modulation sources: per-sample values a slot can route. LFOs are bipolar, envelopes 0..1. */
-export const enum Source { Off, Lfo1, Lfo2, AmpEnv, FilterEnv }
-export const SOURCE_NAMES = ['off', 'lfo 1', 'lfo 2', 'amp env', 'filter env'] as const;
+export const enum Source { Off, Lfo1, Lfo2, AmpEnv, FilterEnv, ClockCurve }
+/** `clock curve`: the channel's curve run by its clock phase — a looping envelope locked to the rhythm. */
+export const SOURCE_NAMES = ['off', 'lfo 1', 'lfo 2', 'amp env', 'filter env', 'clock curve'] as const;
 
 export const enum Target { Pitch, Cutoff, Resonance, Level, ClockRate, Lfo1Rate, Lfo2Rate }
 export const TARGET_NAMES = ['pitch', 'cutoff', 'resonance', 'level', 'clock rate', 'lfo 1 rate', 'lfo 2 rate'] as const;
@@ -13,12 +16,14 @@ export const TARGET_RANGE = [2, 6, 1, 1, 8, 4, 4] as const;
 
 export const MOD_SLOTS = 4;
 
-export const enum LfoShape { Sine, Triangle, Ramp, Square }
-export const LFO_SHAPE_NAMES = ['sine', 'triangle', 'ramp', 'square'] as const;
+export const enum LfoShape { Sine, Triangle, Ramp, Square, Curve }
+export const LFO_SHAPE_NAMES = ['sine', 'triangle', 'ramp', 'square', 'curve'] as const;
 
-/** Bipolar LFO output for a phase in [0, 1). */
-export function lfoShape(phase: number, shape: number): number {
+/** Bipolar LFO output for a phase in [0, 1). `curve` is the channel's breakpoint curve. */
+export function lfoShape(phase: number, shape: number, curve: number): number {
   switch (shape) {
+    case LfoShape.Curve:
+      return 2 * evalCurve(curve, phase) - 1;
     case LfoShape.Triangle:
       return phase < 0.5 ? 4 * phase - 1 : 3 - 4 * phase;
     case LfoShape.Ramp:
