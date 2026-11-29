@@ -55,12 +55,12 @@ title.textContent = 'The Multisound';
 const status = document.createElement('span');
 status.id = 'status';
 status.className = 'label';
-const start = button('Start audio', () => void startAudio());
-start.id = 'start';
+const play = button('▶ play', () => void togglePlay());
+play.id = 'play';
 const meter = document.createElement('span');
 meter.id = 'meter';
 meter.className = 'meter';
-bar.append(title, start, status, meter);
+bar.append(title, play, status, meter);
 const view = new View(app, library);
 view.setCurrent(initial, -1);
 const help = document.createElement('div');
@@ -68,18 +68,42 @@ help.className = 'help';
 help.innerHTML = HELP;
 root.append(bar, view.root, help);
 
-async function startAudio(): Promise<void> {
-  if (audio) return;
-  try {
-    audio = await Audio.create(CHANNELS);
-    store.forEach((c, i, v) => audio!.send({ type: 'param', c, i, v }));
-    await audio.ctx.resume();
-    status.textContent = `running @ ${audio.ctx.sampleRate} Hz`;
-    start.remove();
-  } catch (e) {
-    status.textContent = `audio failed: ${e}`;
-    console.error(e);
-  }
+let starting: Promise<void> | null = null;
+
+/** Create the audio engine once; later calls wait for the same start. */
+function startAudio(): Promise<void> {
+  starting ??= (async () => {
+    try {
+      const a = await Audio.create(CHANNELS);
+      store.forEach((c, i, v) => a.send({ type: 'param', c, i, v }));
+      await a.ctx.resume();
+      audio = a;
+    } catch (e) {
+      status.textContent = `audio failed: ${e}`;
+      console.error(e);
+      starting = null; // allow a retry
+      return;
+    }
+    showPlayState();
+  })();
+  return starting;
+}
+
+/**
+ * Pause suspends the AudioContext: the engine stops being called, so the
+ * master clock, LFOs and envelopes freeze and resume exactly where they were.
+ */
+async function togglePlay(): Promise<void> {
+  if (!audio) return startAudio();
+  if (audio.ctx.state === 'running') await audio.ctx.suspend();
+  else await audio.ctx.resume();
+  showPlayState();
+}
+
+function showPlayState(): void {
+  const running = audio?.ctx.state === 'running';
+  play.textContent = running ? '❚❚ pause' : '▶ play';
+  status.textContent = audio ? `${running ? 'running' : 'paused'} @ ${audio.ctx.sampleRate} Hz` : '';
 }
 
 const input = new InputController((a) => app.dispatch(a));

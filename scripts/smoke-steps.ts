@@ -29,10 +29,24 @@ const keys = async (p: Page, ...ks: string[]) => {
 
 export const steps: [string, (p: Page) => Promise<void>][] = [
   ['audio starts', async (p) => {
-    await p.click('#start');
+    await p.click('#play');
     await expectText(p, '#status', /running/);
+    await expectText(p, '#play', /pause/);
   }],
   ['output is not silent', expectSound],
+  ['pause silences, play resumes', async (p) => {
+    await p.click('#play');
+    await expectText(p, '#status', /paused/);
+    await expectText(p, '#play', /play/);
+    await p.waitForTimeout(300);
+    const before = await p.locator('#meter').getAttribute('data-peak');
+    await p.waitForTimeout(300);
+    // suspended: the analyser sees no new audio, so the meter does not move
+    if ((await p.locator('#meter').getAttribute('data-peak')) !== before) throw new Error('audio still running while paused');
+    await p.click('#play');
+    await expectText(p, '#status', /running/);
+    await expectSound(p);
+  }],
   ['W selects pitch, ↑ raises a semitone', async (p) => {
     await keys(p, 'w', 'ArrowUp');
     await expectText(p, cell(0, 'pitch'), /233 Hz A#3/);
