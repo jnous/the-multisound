@@ -1,6 +1,6 @@
 // Minimal AudioWorkletGlobalScope declarations (the DOM lib does not include them).
 declare const sampleRate: number;
-declare function registerProcessor(name: string, ctor: new (options?: unknown) => AudioWorkletProcessor): void;
+declare function registerProcessor(name: string, ctor: new (options: any) => AudioWorkletProcessor): void;
 declare abstract class AudioWorkletProcessor {
   readonly port: MessagePort;
   constructor(options?: unknown);

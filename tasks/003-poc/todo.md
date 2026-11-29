@@ -20,7 +20,7 @@ Each milestone: implement → unit tests → offline render → browser smoke te
 
 ## Milestones
 - [x] 1 Skeleton: Vite/TS/Vitest, worklet, one sine channel (freq/amp), WAV render
-- [ ] 2 Keyboard control: specs, store, actions, input layer, display, smoothing
+- [x] 2 Keyboard control: specs, store, actions, input layer, display, smoothing
 - [ ] 3 Oscillator waveforms (PolyBLEP saw/square, triangle, sine)
 - [ ] 4 TPT state-variable filter (LP/HP)
 - [ ] 5 Master clock + bound channel clocks + amp envelope; scale quantization

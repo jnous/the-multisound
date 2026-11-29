@@ -3,10 +3,11 @@ import { Engine } from '../dsp/engine';
 import type { ToEngine } from './messages';
 
 class MultisoundProcessor extends AudioWorkletProcessor {
-  private engine = new Engine(sampleRate);
+  private engine: Engine;
 
-  constructor() {
+  constructor(options: { processorOptions: { channels: number } }) {
     super();
+    this.engine = new Engine(sampleRate, options.processorOptions.channels);
     this.port.onmessage = (e: MessageEvent<ToEngine>) => {
       const m = e.data;
       if (m.type === 'param') this.engine.setParam(m.c, m.i, m.v);
